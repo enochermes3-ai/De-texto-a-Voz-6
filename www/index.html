@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e7c66">
+<title>VozMX · Texto a voz</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <header class="appbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#0e7c66"/><path fill="#fff" d="M12 21h6l8-7v20l-8-7h-6z"/><path d="M30 20a6 6 0 0 1 0 8M34 16a11 11 0 0 1 0 16" stroke="#f5b83d" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+      <div><h1>VozMX</h1><p>Texto a voz en español de México</p></div>
+    </div>
+    <button id="btnTheme" class="icon-btn" aria-label="Cambiar tema">◐</button>
+  </header>
+
+  <main>
+    <section id="tab-text" class="tab active">
+      <div class="toolbar">
+        <label class="btn primary"><i data-i="file"></i> Abrir documento<input id="fileInput" type="file" hidden></label>
+        <button id="btnPaste" class="btn">Pegar</button>
+        <button id="btnClear" class="btn">Limpiar</button>
+        <div class="seg" id="viewSeg"><button data-view="edit" class="on">Editar</button><button data-view="read">Lectura</button></div>
+      </div>
+      <input id="docTitle" class="title-in" placeholder="Título del documento (opcional)">
+      <div class="stage">
+        <textarea id="editor" placeholder="Escribe o pega tu texto aquí. Coloca el cursor donde quieras empezar a escuchar; si seleccionas un fragmento, solo se leerá ese fragmento." spellcheck="true"></textarea>
+        <div id="reader" hidden></div>
+      </div>
+      <div class="meta" id="meta"></div>
+    </section>
+
+    <section id="tab-voice" class="tab">
+      <div id="voiceBanner" class="banner" hidden></div>
+      <div class="card">
+        <h2>Voz</h2>
+        <div class="row"><label for="region">Región</label><select id="region"></select></div>
+        <div class="row"><label for="voiceSel">Voz</label><select id="voiceSel"></select></div>
+        <button id="btnPreview" class="btn">Probar voz</button>
+      </div>
+      <div class="card">
+        <h2>Modulador de voz</h2>
+        <div id="presets" class="chips"></div>
+        <div class="slider"><div class="lbl"><span>Velocidad</span><b id="vRate"></b></div><input type="range" id="rate" min="0.5" max="2" step="0.05"></div>
+        <div class="slider"><div class="lbl"><span>Tono (grave ↔ agudo)</span><b id="vPitch"></b></div><input type="range" id="pitch" min="0.5" max="1.6" step="0.02"></div>
+        <div class="slider"><div class="lbl"><span>Volumen <small>(más de 100 % solo en el MP3)</small></span><b id="vVol"></b></div><input type="range" id="volume" min="0.3" max="1.5" step="0.05"></div>
+        <div class="slider"><div class="lbl"><span>Pausa entre párrafos</span><b id="vPause"></b></div><input type="range" id="pause" min="0" max="1500" step="50"></div>
+      </div>
+      <div class="card">
+        <h2>Pronunciación</h2>
+        <p class="hint">Una regla por línea: <code>palabra=cómo se pronuncia</code>. Ejemplo: <code>CDMX=Ciudad de México</code></p>
+        <textarea id="dict" rows="4" spellcheck="false"></textarea>
+      </div>
+      <div class="card">
+        <h2>Ajustes</h2>
+        <div class="row"><label for="sleep">Temporizador de sueño</label>
+          <select id="sleep"><option value="0">Apagado</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option></select></div>
+        <div class="row"><label for="kbps">Calidad del MP3</label>
+          <select id="kbps"><option value="64">64 kbps (ligero)</option><option value="96">96 kbps</option><option value="128">128 kbps (recomendado)</option><option value="192">192 kbps</option></select></div>
+        <button id="btnTtsSettings" class="btn">Instalar o cambiar voces de Android</button>
+      </div>
+    </section>
+
+    <section id="tab-export" class="tab">
+      <div class="card">
+        <h2>Exportar a MP3</h2>
+        <div class="radios" id="scope">
+          <label><input type="radio" name="scope" value="cursor" checked> Desde el cursor hasta el final</label>
+          <label><input type="radio" name="scope" value="selection"> Solo la selección</label>
+          <label><input type="radio" name="scope" value="all"> Todo el texto</label>
+        </div>
+        <input id="fileName" class="title-in" placeholder="Nombre del archivo">
+        <button id="btnExport" class="btn primary wide">Exportar MP3</button>
+        <p class="hint" id="exportInfo"></p>
+      </div>
+      <div class="card">
+        <h2>Audiolibro automático</h2>
+        <p class="hint">Detecta capítulos (Capítulo, Parte, Prólogo, títulos con #) y genera los MP3 por ti.</p>
+        <input id="bookTitle" class="title-in" placeholder="Título del audiolibro">
+        <div class="row"><label for="bookMode">Resultado</label>
+          <select id="bookMode"><option value="chapters">Un MP3 por capítulo</option><option value="single">Un solo MP3</option></select></div>
+        <div id="chapters" class="chapters"></div>
+        <div class="two"><button id="btnDetect" class="btn">Detectar capítulos</button><button id="btnBook" class="btn primary">Crear audiolibro</button></div>
+      </div>
+      <div class="card" id="resultCard" hidden>
+        <h2>Listo</h2>
+        <p id="resultPath" class="hint"></p>
+        <div class="two" id="resultBtns"><button id="btnOpenFile" class="btn">Reproducir</button><button id="btnShareFile" class="btn">Compartir</button></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="player">
+    <div class="now" id="now">Listo para leer</div>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posición">
+    <div class="ctrls">
+      <button id="btnPrev" aria-label="Frase anterior"><i data-i="prev"></i></button>
+      <button id="btnPlay" class="big" aria-label="Reproducir"><i data-i="play"></i></button>
+      <button id="btnStop" aria-label="Detener"><i data-i="stop"></i></button>
+      <button id="btnNext" aria-label="Frase siguiente"><i data-i="next"></i></button>
+    </div>
+    <div class="eta" id="eta"></div>
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="text" class="on"><i data-i="text"></i>Texto</button>
+    <button data-tab="voice"><i data-i="voice"></i>Voz</button>
+    <button data-tab="export"><i data-i="export"></i>Exportar</button>
+  </nav>
+</div>
+
+<div id="overlay" hidden>
+  <div class="modal">
+    <h3 id="ovTitle"></h3>
+    <p id="ovLabel"></p>
+    <div class="bar"><i id="ovBar"></i></div>
+    <p id="ovInfo" class="hint"></p>
+    <button id="ovCancel" class="btn">Cancelar</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="lib/lame.min.js"></script>
+<script src="lib/mammoth.browser.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script src="js/chunker.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/mp3.js"></script>
+<script src="js/importers.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

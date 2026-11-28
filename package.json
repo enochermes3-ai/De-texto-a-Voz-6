@@ -1,0 +1,21 @@
+{
+  "name": "vozmx",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VozMX - Texto a voz en español de México (Capacitor + plugin nativo Android)",
+  "scripts": {
+    "build": "node scripts/copy-libs.js",
+    "serve": "npm run build && npx http-server www -p 8080",
+    "android": "npm run build && npx cap add android && node scripts/patch-android.js && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "lamejs": "1.2.1",
+    "mammoth": "^1.8.0",
+    "pdfjs-dist": "3.11.174"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

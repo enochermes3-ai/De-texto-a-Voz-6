@@ -1,0 +1,7 @@
+{
+  "appId": "com.vozmx.app",
+  "appName": "VozMX",
+  "webDir": "www",
+  "backgroundColor": "#0b1513",
+  "server": { "androidScheme": "https" }
+}
